@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Validador de Boletos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green-900: #14532d; --green-800: #166534; --green-700: #15803d;
+    --green-600: #16a34a; --green-500: #22c55e; --green-100: #dcfce7; --green-50: #f0fdf4;
+    --gray-900: #111827; --gray-600: #4b5563; --gray-400: #9ca3af;
+    --gray-200: #e5e7eb; --gray-100: #f3f4f6; --white: #ffffff;
+    --red-900: #7f1d1d; --red-100: #fee2e2; --amber-900: #78350f; --amber-100: #fef3c7;
+    --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 20px;
+  }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background-color: #0d0d0d;
+    background-image: url('data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAHCAyADASIAAhEBAxEB/8QAGwABAQEBAQEBAQAAAAAAAAAAAAIBBAMFBgj/xABBEAEAAQEDCAcGBQIFBAMAAAAAAgMEBRIBFSIyQlJVkxETNWJydLIUITFTgpIjMzRxokFRJCVD0vBUYcLic4HB/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AP5Mvu9LzjfFuyZLxtnutNT/AF5b2Vx51vTiNt58i/O2bd5ip6srhB3Z1vTiNt58jOt6cRtvPk4QHdnW9OI23nyM63pxG28+ThAd2drz4jbOfIzrenEbbz5OFQO7Ot6cRtvPkZ1vTiNt58nCA7s63pxG28+RnW9OI23nycLQdudb04jbefJudb04jbefJwgO7Ot6cRtvPkZ1vTiNt58nCA7s63pxG28+RnW8+I23nycYDtzrefEbbz5Gdbz4jbefJxKB151vPiNt58lZ1vPiNt58nEA7c63nxG28+TM63rxK28+TkAdudbz4jbefIzrefEbbz5OQB251vPiNt58jOt58RtvPk4mg7M63nxG28+Tc63nxG18+TkAdec704lbefJWdbz4jbefJxKB151vPiNt58lZzvTiVt58nGA7M53pxK28+Tc63nxG28+TiVhB151vPiNt58jOd6cStvPk5AHbnO9OJWvnyM53pxK18+TjAdmc704la+fIznenErbz5ONQOvOd6cStfPkZzvTiVt58nIA6853pxK18+RnO9OJW3nycisIOnOd6cStfPkZzvTiVt58nMA6c53pxK18+RnO9OJWvnycwDpzrefEbXz5Gc704la+fJzG0DpznenErXz5Gc704la+fJzAOnOd6cStfPkzOd6cStfPk5QHVnO9OJWvnyM53pxK28+TlSDsznenErbz5Gdbz4ja+fJxgOrOd6cStfPkZ1vPiNt58nJhAdWdbz4jbefIznenErXz5OVIOzOd6cStfPknOt58RtfPk5QHVnW8+I2vnyZnW8+I23nycqQdmdbz4jbefJOdbz4jbefJygOrOt58RtvPkZ1vPiNt58nGwHXnW8+I23nyM63nxG28+TkAdedbz4jbefJmdbz4jbefJxgOzOt58RtvPknOt58RtvPk5AHXnW8+I23nyM63nxG28+TkSDszrenEbbz5Gdbz4jbefJxgOzOt6cRtvPkZ1vPiNt58nCA7s63nxG28+RnW8+I23nycIDtzrenEbbz5Gdb04jbefJxMB3Z1vTiNt58jOt6cRtvPk4QHZnW9OI23nyM63pxG28+TjAdmdb04jbefIzrenEbbz5ONIO7Ot6cRtvPkZ2vPiNs58nCA7s63pxG28+RnW9OI23nycIDuzrenEbbz5Gdb04jbefJwgO6/O2bd5ip6srhd1+ds27zFT1ZXCAAApKgAAAAaAAAAoAAAUAA0AFAA0APgoAFAA0AFJWDGgAKiAlQoEqGgwaAzCNAZhaKBGFqgEsWAgWkGYRoDE4VAJS9EgkUAljQGJUAljQGJUAlKgEDQGJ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');
+    background-size: cover;
+    background-position: center left;
+    background-attachment: fixed;
+    color: var(--gray-900);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+  .page { max-width: 700px; margin: 0 auto; position: relative; z-index: 1; }
+  .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .logo { width: 52px; height: 52px; background: var(--green-800); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 18px rgba(22,101,52,0.55); flex-shrink: 0; }
+  .logo svg { width: 26px; height: 26px; stroke: #fff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .header-title { font-size: 20px; font-weight: 600; color: #ffffff; }
+  .header-sub { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+  .version-pill { font-size: 11px; font-weight: 500; padding: 5px 12px; border-radius: 20px; background: rgba(22,101,52,0.3); color: #4ade80; border: 1px solid rgba(74,222,128,0.25); letter-spacing: 0.3px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+  .stat { background: rgba(10,10,10,0.75); border: 1px solid rgba(255,255,255,0.09); border-radius: var(--radius-lg); padding: 14px 16px; backdrop-filter: blur(14px); }
+  .stat-val { font-size: 26px; font-weight: 600; color: #ffffff; line-height: 1; }
+  .stat-val.green { color: #4ade80; } .stat-val.red { color: #f87171; }
+  .stat-label { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 5px; letter-spacing: 0.4px; text-transform: uppercase; }
+  .card { background: rgba(8,8,8,0.78); border: 1px solid rgba(255,255,255,0.09); border-radius: var(--radius-xl); padding: 1.5rem; margin-bottom: 1rem; backdrop-filter: blur(18px); box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+  .card-label { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.38); letter-spacing: 0.7px; text-transform: uppercase; margin-bottom: 12px; display: flex; align-items: center; gap: 7px; }
+  .card-label svg { width: 14px; height: 14px; stroke: rgba(255,255,255,0.35); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .formats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .fmt-pill { font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 20px; background: rgba(22,101,52,0.18); color: #4ade80; border: 1px solid rgba(74,222,128,0.18); display: flex; align-items: center; gap: 5px; }
+  .fmt-pill span { width: 5px; height: 5px; border-radius: 50%; background: #4ade80; display: inline-block; }
+  textarea { width: 100%; font-family: 'DM Mono', monospace; font-size: 13px; padding: 14px 16px; border: 1.5px solid rgba(255,255,255,0.1); border-radius: var(--radius-md); background: rgba(255,255,255,0.05); color: #ffffff; resize: none; height: 80px; line-height: 1.6; letter-spacing: 0.5px; transition: border-color 0.2s, box-shadow 0.2s; }
+  textarea::placeholder { font-family: 'DM Sans', sans-serif; color: rgba(255,255,255,0.28); font-size: 13px; letter-spacing: 0; }
+  textarea:focus { outline: none; border-color: var(--green-600); background: rgba(255,255,255,0.08); box-shadow: 0 0 0 4px rgba(22,163,74,0.14); }
+  .actions { display: flex; gap: 10px; margin-top: 12px; }
+  .btn-primary { flex: 1; padding: 12px 20px; background: var(--green-800); color: #fff; border: none; border-radius: var(--radius-md); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.15s, transform 0.1s, box-shadow 0.15s; box-shadow: 0 2px 10px rgba(22,101,52,0.45); }
+  .btn-primary:hover { background: var(--green-900); box-shadow: 0 4px 18px rgba(22,101,52,0.55); }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary svg { width: 17px; height: 17px; stroke: white; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .btn-ghost { padding: 12px 16px; background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.55); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-md); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 7px; transition: background 0.15s; }
+  .btn-ghost:hover { background: rgba(255,255,255,0.12); }
+  .btn-ghost svg { width: 16px; height: 16px; stroke: rgba(255,255,255,0.5); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .result { display: none; border-radius: var(--radius-md); padding: 1.25rem; margin-top: 1.25rem; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .result.ok    { background: rgba(22,101,52,0.18); border: 1px solid rgba(74,222,128,0.28); }
+  .result.erro  { background: rgba(127,29,29,0.22); border: 1px solid rgba(248,113,113,0.28); }
+  .result-head { display: flex; align-items: flex-start; gap: 12px; }
+  .result-icon { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .result.ok    .result-icon { background: rgba(74,222,128,0.18); }
+  .result.erro  .result-icon { background: rgba(248,113,113,0.18); }
+  .result-icon svg { width: 20px; height: 20px; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .result.ok    .result-icon svg { stroke: #4ade80; }
+  .result.erro  .result-icon svg { stroke: #f87171; }
+  .result-title { font-size: 15px; font-weight: 600; }
+  .result.ok    .result-title { color: #4ade80; }
+  .result.erro  .result-title { color: #f87171; }
+  .result-msg { font-size: 13px; margin-top: 3px; }
+  .result.ok    .result-msg { color: rgba(74,222,128,0.75); }
+  .result.erro  .result-msg { color: rgba(248,113,113,0.75); }
+  .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 14px; }
+  .info-tile { background: rgba(255,255,255,0.06); border-radius: var(--radius-sm); padding: 10px 12px; border: 1px solid rgba(255,255,255,0.07); }
+  .info-tile-label { font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.33); letter-spacing: 0.6px; text-transform: uppercase; }
+  .info-tile-val { font-size: 13px; font-weight: 500; color: #ffffff; margin-top: 4px; }
+  .hist-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .hist-title { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.45); display: flex; align-items: center; gap: 7px; }
+  .hist-title svg { width: 15px; height: 15px; stroke: rgba(255,255,255,0.32); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .hist-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .hist-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .hist-code { font-family: 'DM Mono', monospace; font-size: 12px; color: rgba(255,255,255,0.4); }
+  .hist-right { display: flex; align-items: center; gap: 10px; }
+  .hist-time { font-size: 11px; color: rgba(255,255,255,0.28); }
+  .badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; letter-spacing: 0.2px; }
+  .badge-ok    { background: rgba(74,222,128,0.14); color: #4ade80; border: 1px solid rgba(74,222,128,0.22); }
+  .badge-erro  { background: rgba(248,113,113,0.14); color: #f87171; border: 1px solid rgba(248,113,113,0.22); }
+  .empty { text-align: center; padding: 1.5rem 0; color: rgba(255,255,255,0.28); font-size: 13px; }
+  .footer { text-align: center; margin-top: 2rem; font-size: 12px; color: rgba(255,255,255,0.22); padding-bottom: 1rem; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="header-left">
+      <div class="logo">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      </div>
+      <div>
+        <div class="header-title">Validador de Boletos</div>
+        <div class="header-sub">Verificação de aptidão para pagamento</div>
+      </div>
+    </div>
+    <span class="version-pill">v4.1</span>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-val" id="s-total">0</div><div class="stat-label">Total validado</div></div>
+    <div class="stat"><div class="stat-val green" id="s-ok">0</div><div class="stat-label">Aptos</div></div>
+    <div class="stat"><div class="stat-val red" id="s-erro">0</div><div class="stat-label">Inválidos</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Inserir código do boleto
+    </div>
+    <div class="formats">
+      <div class="fmt-pill"><span></span>Linha digitável — 47 dígitos</div>
+      <div class="fmt-pill"><span></span>Cód. de barras bancário — 44 dígitos</div>
+      <div class="fmt-pill"><span></span>Convênio / Tributo — 44 dígitos (início 8)</div>
+    </div>
+    <textarea id="codigoInput" placeholder="Cole aqui o código do boleto (44 ou 47 dígitos)..."></textarea>
+    <div class="actions">
+      <button class="btn-primary" onclick="validar()">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        Validar boleto
+      </button>
+      <button class="btn-ghost" onclick="limpar()">
+        <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.51"/></svg>
+        Limpar
+      </button>
+    </div>
+    <div id="resultado" class="result">
+      <div class="result-head">
+        <div class="result-icon" id="res-icon"></div>
+        <div><div class="result-title" id="res-title"></div><div class="result-msg" id="res-msg"></div></div>
+      </div>
+      <div class="info-grid" id="res-info"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="hist-header">
+      <div class="hist-title">
+        <svg viewBox="0 0 24 24"><polyline points="12 8 12 12 14 14"/><path d="M3.05 11a9 9 0 1 1 .5 4"/></svg>
+        Histórico de validações
+      </div>
+    </div>
+    <div id="hist-lista"><div class="empty">Nenhuma validação realizada ainda.</div></div>
+  </div>
+
+  <div class="footer">Sistema de validação de boletos bancários &nbsp;·&nbsp; Suporte a 44 e 47 dígitos</div>
+</div>
+
+<script>
+// ============================================================
+// VALIDADOR DE BOLETOS v4.1
+// Responsável : Lucas Santos
+// Gestor      : Igor Eterno
+// Alterações  :
+//   [FIX]      Cálculo de vencimento FEBRABAN corrigido (novo ciclo 2025)
+//   [REFACTOR] Funções organizadas por domínio
+// ============================================================
+
+// ── Estado da aplicação ──────────────────────────────────────
+var hist = [];
+var tots = { total: 0, ok: 0, erro: 0 };
+
+// ── Utilitários gerais ───────────────────────────────────────
+/** Remove caracteres não numéricos */
+function soDigitos(s) { return s.replace(/\D/g, ''); }
+
+/** Hora atual formatada HH:MM */
+function agora() {
+  return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}
+
+// ── Algoritmos de dígito verificador ────────────────────────
+function mod10(num) {
+  var soma = 0, peso = 2;
+  for (var i = num.length - 1; i >= 0; i--) {
+    var r = parseInt(num[i]) * peso;
+    soma += r > 9 ? r - 9 : r;
+    peso = peso === 2 ? 1 : 2;
+  }
+  var resto = soma % 10;
+  return resto === 0 ? 0 : 10 - resto;
+}
+
+function mod11(n) {
+  var s = 0, p = 2;
+  for (var i = n.length - 1; i >= 0; i--) {
+    s += parseInt(n[i]) * p;
+    p = p === 9 ? 2 : p + 1;
+  }
+  var r = s % 11;
+  return (r === 0 || r === 1) ? 1 : 11 - r;
+}
+
+// ── Conversão linha digitável → código de barras ─────────────
+// Layout linha digitável 47 dígitos (sem pontuação):
+//   [0-2]   banco (3)
+//   [3]     moeda (1)
+//   [4-8]   livre1 (5)    [9]  dv1
+//   [10-19] livre2 (10)  [20]  dv2
+//   [21-30] livre3 (10)  [31]  dv3
+//   [32]    dv_geral (1)
+//   [33-36] fator vencimento (4)
+//   [37-46] valor (10)
+// Código de barras = banco+moeda+dv_geral+venc+valor+livre1+livre2+livre3
+function ldParaCb(l) {
+  return l.substring(0, 3)   // banco
+       + l.substring(3, 4)   // moeda
+       + l.substring(32, 33) // dv_geral
+       + l.substring(33, 37) // fator vencimento
+       + l.substring(37, 47) // valor
+       + l.substring(4, 9)   // livre1
+       + l.substring(10, 20) // livre2
+       + l.substring(21, 31);// livre3
+}
+
+// ── Cálculo de vencimento FEBRABAN (CORRIGIDO v4.1) ──────────
+//
+// FEBRABAN — Fator de Vencimento:
+//   Ciclo 1 (antigo): base 07/10/1997, fator 1000–9999 → 03/07/2000 a 21/02/2025
+//   Ciclo 2 (novo)  : base 22/02/2025, fator reiniciou em 1000 → a partir de 22/02/2025
+//
+// Critério de decisão:
+//   1. Calcula dAntiga = BASE_ANTIGA + f
+//   2. Calcula dNova   = BASE_NOVA + (f - 1000)
+//   3. Calcula fator_max_razoavel = fator_atual_ciclo2 + 365 (janela 1 ano no futuro)
+//   4. Se f ≤ fator_max_razoavel E dNova ≥ 22/02/2025 → usa ciclo novo
+//      Senão → usa ciclo antigo
+//
+// Correção do bug anterior:
+//   O código anterior usava "dAntiga <= CORTE" para decidir o ciclo.
+//   Com f=1500, dAntiga=2001 ≤ CORTE(2025) → caía no ciclo ANTIGO e retornava 2001.
+//   O correto: f=1500 em 2026 corresponde ao ciclo NOVO → 07/07/2026.
+function vencimento(cb) {
+  try {
+    var f = parseInt(cb.substring(5, 9), 10);
+    if (f === 0) return 'Sem vencimento';
+
+    var BASE_ANTIGA    = new Date('1997-10-07T00:00:00');
+    var BASE_NOVA      = new Date('2025-02-22T00:00:00');
+    var INICIO_CICLO2  = new Date('2025-02-22T00:00:00');
+
+    // Fator atual no ciclo 2 (dias corridos desde o início do ciclo 2)
+    var hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    var diasDecorridosCiclo2 = Math.floor((hoje - INICIO_CICLO2) / 86400000);
+    var fatorAtualCiclo2     = 1000 + diasDecorridosCiclo2;
+    var fatorMaxRazoavel     = fatorAtualCiclo2 + 365; // tolerância de 1 ano futuro
+
+    var dNova = new Date(BASE_NOVA);
+    dNova.setDate(dNova.getDate() + (f - 1000));
+
+    var d;
+    if (f <= fatorMaxRazoavel && dNova >= INICIO_CICLO2) {
+      // Ciclo 2 (novo padrão FEBRABAN pós-21/02/2025)
+      d = dNova;
+    } else {
+      // Ciclo 1 (padrão original 1997-2025)
+      var dAntiga = new Date(BASE_ANTIGA);
+      dAntiga.setDate(dAntiga.getDate() + f);
+      d = dAntiga;
+    }
+
+    return d.toLocaleDateString('pt-BR');
+  } catch (e) {
+    return 'Não identificado';
+  }
+}
+
+// ── Extração de valor ────────────────────────────────────────
+function valorBancario(cb) {
+  try {
+    var v = parseInt(cb.substring(9, 19), 10);
+    return (v / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  } catch (e) {
+    return 'Não identificado';
+  }
+}
+
+// ── Mapa de bancos ───────────────────────────────────────────
+var BANCOS = {
+  '001':'Banco do Brasil', '033':'Santander', '077':'Banco Inter',
+  '104':'Caixa Econômica Federal', '237':'Bradesco', '260':'Nubank',
+  '290':'PagBank', '323':'Mercado Pago', '336':'C6 Bank',
+  '341':'Itaú Unibanco', '356':'Banco Safra', '748':'Sicredi', '756':'Sicoob'
+};
+
+function getBanco(cb) {
+  var c = cb.substring(0, 3);
+  return BANCOS[c] || ('Banco ' + c);
+}
+
+// ── Segmentos de convênio ────────────────────────────────────
+var SEGMENTOS = {
+  '1':'Prefeituras', '2':'Saneamento', '3':'Energia Elétrica / Gás',
+  '4':'Telecomunicações', '5':'Órgãos Governamentais',
+  '6':'Carnês / Assemelhados', '7':'Multas de Trânsito', '9':'Uso Bancário'
+};
+
+// ── Ícones SVG ───────────────────────────────────────────────
+var ICONES = {
+  ok:   '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  erro: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+};
+
+// ── Validação principal ──────────────────────────────────────
+function validar() {
+  var raw  = document.getElementById('codigoInput').value.trim();
+  if (!raw) {
+    mostrar('erro', 'Campo vazio', 'Insira o código do boleto para continuar.', [], raw);
+    return;
+  }
+
+  var nums = soDigitos(raw);
+  if (nums.length !== 44 && nums.length !== 47) {
+    mostrar('erro', 'Código inválido',
+      'O código deve ter 44 ou 47 dígitos. Encontrados: ' + nums.length + '.',
+      [], raw);
+    return;
+  }
+
+  if (nums.length === 44) {
+    _validar44(nums, raw);
+  } else {
+    _validar47(nums, raw);
+  }
+}
+
+function _validar44(nums, raw) {
+  if (nums[0] === '8') {
+    // Convênio / Tributo
+    var modIndicador = nums[2];
+    var dvPos        = parseInt(nums[2], 10);
+    var semDv        = nums.substring(0, 2) + nums.substring(3);
+    var dvCalc       = (modIndicador === '6' || modIndicador === '7')
+                       ? mod10(semDv) : mod11(semDv);
+    var infos = [
+      { l: 'Tipo',      v: 'Convênio / Tributo' },
+      { l: 'Segmento',  v: SEGMENTOS[nums[1]] || ('Segmento ' + nums[1]) },
+      { l: 'Módulo',    v: (modIndicador === '6' || modIndicador === '7') ? 'Módulo 10' : 'Módulo 11' },
+      { l: 'Formato',   v: '44 dígitos — convênio' }
+    ];
+    if (dvPos !== dvCalc) {
+      mostrar('erro', 'Boleto inválido', 'Dígito verificador não confere. Verifique o código informado.', infos, raw);
+    } else {
+      mostrar('ok', 'Apto para pagamento', 'Código de convênio validado com sucesso.', infos, raw);
+    }
+    return;
+  }
+
+  // Código de barras bancário 44 dígitos
+  var dvReal  = parseInt(nums[4], 10);
+  var semDv2  = nums.substring(0, 4) + nums.substring(5);
+  var dvCalc2 = mod11(semDv2);
+  var infos2  = [
+    { l: 'Banco emitente', v: getBanco(nums) },
+    { l: 'Vencimento',     v: vencimento(nums) },
+    { l: 'Valor do boleto',v: valorBancario(nums) },
+    { l: 'Formato',        v: '44 dígitos — código de barras' }
+  ];
+  if (dvReal !== dvCalc2) {
+    mostrar('erro', 'Boleto inválido', 'Dígito verificador não confere. O código pode estar incorreto.', infos2, raw);
+  } else {
+    mostrar('ok', 'Apto para pagamento', 'Código de barras validado com sucesso.', infos2, raw);
+  }
+}
+
+function _validar47(nums, raw) {
+  var cb     = ldParaCb(nums);
+  var dvR    = parseInt(cb[4], 10);
+  var semDv3 = cb.substring(0, 4) + cb.substring(5);
+  var dvC3   = mod11(semDv3);
+  var infos3 = [
+    { l: 'Banco emitente', v: getBanco(cb) },
+    { l: 'Vencimento',     v: vencimento(cb) },
+    { l: 'Valor do boleto',v: valorBancario(cb) },
+    { l: 'Formato',        v: '47 dígitos — linha digitável' }
+  ];
+  if (dvR !== dvC3) {
+    mostrar('erro', 'Boleto inválido', 'Dígito verificador não confere. O código pode estar incorreto.', infos3, raw);
+  } else {
+    mostrar('ok', 'Apto para pagamento', 'Linha digitável validada com sucesso.', infos3, raw);
+  }
+}
+
+// ── Renderização de resultados ───────────────────────────────
+function mostrar(tipo, titulo, msg, infos, raw) {
+  var box  = document.getElementById('resultado');
+  var icon = document.getElementById('res-icon');
+  var tit  = document.getElementById('res-title');
+  var m    = document.getElementById('res-msg');
+  var ig   = document.getElementById('res-info');
+
+  box.className      = 'result ' + tipo;
+  box.style.display  = 'block';
+  icon.innerHTML     = ICONES[tipo];
+  tit.textContent    = titulo;
+  m.textContent      = msg;
+  ig.innerHTML       = infos.map(function(i) {
+    return '<div class="info-tile"><div class="info-tile-label">' + i.l +
+           '</div><div class="info-tile-val">' + i.v + '</div></div>';
+  }).join('');
+
+  var entrada = {
+    tipo:  tipo,
+    badge: tipo === 'ok' ? 'badge-ok' : 'badge-erro',
+    label: tipo === 'ok' ? 'Apto' : 'Inválido',
+    code:  soDigitos(raw).substring(0, 14) + '...',
+    hora:  agora(),
+    data:  new Date().toISOString()
+  };
+  hist.unshift(entrada);
+  if (hist.length > 8) hist.pop();
+  tots.total++;
+  if (tipo === 'ok') tots.ok++; else tots.erro++;
+  atualizarStats();
+  renderHist();
+}
+
+function atualizarStats() {
+  document.getElementById('s-total').textContent = tots.total;
+  document.getElementById('s-ok').textContent    = tots.ok;
+  document.getElementById('s-erro').textContent  = tots.erro;
+}
+
+function renderHist() {
+  var el = document.getElementById('hist-lista');
+  if (!hist.length) {
+    el.innerHTML = '<div class="empty">Nenhuma validação realizada ainda.</div>';
+    return;
+  }
+  el.innerHTML = hist.map(function(h) {
+    return '<div class="hist-item">'
+         + '<span class="hist-code">' + h.code + '</span>'
+         + '<div class="hist-right">'
+         + '<span class="hist-time">' + h.hora + '</span>'
+         + '<span class="badge ' + h.badge + '">' + h.label + '</span>'
+         + '</div></div>';
+  }).join('');
+}
+
+function limpar() {
+  document.getElementById('codigoInput').value  = '';
+  document.getElementById('resultado').style.display = 'none';
+}
+
+// ── Eventos ──────────────────────────────────────────────────
+document.getElementById('codigoInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); validar(); }
+});
+</script>
+</body>
+</html>
